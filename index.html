@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login con Doble Autenticación</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(to right, #1f4037, #99f2c8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      color: #333;
+      overflow: hidden; /* Evita scroll del body, solo en el contenedor */
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      width: 400px;
+      max-width: 90%;
+      text-align: center;
+      transition: 0.3s;
+      animation: fadeIn 0.6s ease;
+      max-height: 90vh; /* Limita altura para activar scroll si hay exceso */
+      overflow-y: auto; /* Habilita desplazamiento vertical */
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(-10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #1f4037;
+    }
+    h3 {
+      margin-top: 20px;
+      color: #1f4037;
+    }
+    input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      background: #1f4037;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #357f88;
+      transform: scale(1.05);
+    }
+    .hidden {
+      display: none;
+    }
+    .info {
+      text-align: left;
+    }
+    ul {
+      text-align: left;
+      padding-left: 20px;
+    }
+    img {
+      width: 100%;
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+    #logout {
+      background-color: #c0392b;
+      margin-top: 20px;
+    }
+    #logout:hover {
+      background-color: #e74c3c;
+    }
+
+    /* Personalización del scroll */
+    .container::-webkit-scrollbar {
+      width: 8px;
+    }
+    .container::-webkit-scrollbar-thumb {
+      background: #1f4037;
+      border-radius: 4px;
+    }
+    .container::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN -->
+  <div class="container" id="login-container">
+    <h2>Inicio de Sesión</h2>
+    <input type="text" id="username" placeholder="Usuario"><br />
+    <input type="password" id="password" placeholder="Contraseña"><br />
+    <button onclick="login()">Ingresar</button>
+    <p id="login-msg"></p>
+  </div>
+
+  <!-- 2FA -->
+  <div class="container hidden" id="2fa-container">
+    <h2>Verificación en Dos Pasos</h2>
+    <p>Se ha enviado un código a tu dispositivo (simulado).</p>
+    <input type="text" id="code" placeholder="Código de 6 dígitos"><br />
+    <button onclick="verifyCode()">Verificar</button>
+    <p id="code-msg"></p>
+    <p id="debug-code" style="color:#777; font-size:14px;"></p>
+  </div>
+
+  <!-- INFORMACIÓN -->
+  <div class="container hidden" id="info-container">
+    <h2>Seguridad en tus Dispositivos</h2>
+    <div class="info">
+      <p>Proteger tus dispositivos es fundamental para mantener tu información segura. Aquí tienes algunas recomendaciones prácticas para mejorar tu seguridad digital:</p>
+
+      <h3>Mejores prácticas básicas</h3>
+      <ul>
+        <li>Usa contraseñas únicas, largas y complejas para cada cuenta.</li>
+        <li>Activa siempre la autenticación de dos factores (2FA).</li>
+        <li>No compartas tus credenciales con nadie.</li>
+        <li>Cambia tus contraseñas periódicamente.</li>
+        <li>Evita guardar contraseñas en notas o correos.</li>
+      </ul>
+
+      <h3>Seguridad del sistema</h3>
+      <ul>
+        <li>Mantén actualizado tu sistema operativo y tus aplicaciones.</li>
+        <li>Usa software antivirus y realiza análisis regulares.</li>
+        <li>Evita descargar archivos de fuentes desconocidas.</li>
+        <li>Configura un firewall personal o de red.</li>
+      </ul>
+
+      <h3>Navegación segura</h3>
+      <ul>
+        <li>Evita acceder a sitios web sin HTTPS.</li>
+        <li>No ingreses datos personales en redes Wi-Fi públicas sin protección.</li>
+        <li>Desconfía de correos o mensajes con enlaces sospechosos.</li>
+      </ul>
+
+      <h3>Protección móvil</h3>
+      <ul>
+        <li>Bloquea tu dispositivo con huella, PIN o reconocimiento facial.</li>
+        <li>Instala aplicaciones solo desde tiendas oficiales.</li>
+        <li>Activa la opción de rastreo y borrado remoto en caso de pérdida.</li>
+      </ul>
+
+      <h3>Educación y hábitos</h3>
+      <ul>
+        <li>Mantente informado sobre amenazas comunes como phishing o ransomware.</li>
+        <li>Realiza copias de seguridad periódicas de tus datos importantes.</li>
+        <li>Configura alertas de inicio de sesión en tus cuentas más importantes.</li>
+      </ul>
+
+      <p><strong>Recuerda:</strong> La seguridad digital no depende solo de la tecnología, sino de tus hábitos como usuario.</p>
+
+      <!-- Imagen final -->
+      <img src="https://arandasoft.com/wp-content/uploads/2023/09/Grupo-2.jpg" alt="Ciberseguridad" />
+    </div>
+    <button id="logout" onclick="logout()">Cerrar Sesión</button>
+  </div>
+
+  <script>
+    // Credenciales simuladas
+    const validUser = "admin";
+    const validPass = "1234";
+    let generatedCode = "";
+
+    function login() {
+      const user = document.getElementById("username").value;
+      const pass = document.getElementById("password").value;
+      const msg = document.getElementById("login-msg");
+
+      if (user === validUser && pass === validPass) {
+        msg.textContent = "";
+        generatedCode = Math.floor(100000 + Math.random() * 900000).toString();
+        document.getElementById("login-container").classList.add("hidden");
+        document.getElementById("2fa-container").classList.remove("hidden");
+        // Muestra el código simulado en pantalla
+        document.getElementById("debug-code").textContent = "Código (simulado): " + generatedCode;
+      } else {
+        msg.textContent = "Usuario o contraseña incorrectos.";
+        msg.style.color = "red";
+      }
+    }
+
+    function verifyCode() {
+      const code = document.getElementById("code").value;
+      const msg = document.getElementById("code-msg");
+
+      if (code === generatedCode) {
+        msg.textContent = "";
+        document.getElementById("2fa-container").classList.add("hidden");
+        document.getElementById("info-container").classList.remove("hidden");
+      } else {
+        msg.textContent = "Código incorrecto. Intenta de nuevo.";
+        msg.style.color = "red";
+      }
+    }
+
+    function logout() {
+      // Reinicia el formulario y regresa al login
+      document.getElementById("username").value = "";
+      document.getElementById("password").value = "";
+      document.getElementById("code").value = "";
+      document.getElementById("info-container").classList.add("hidden");
+      document.getElementById("login-container").classList.remove("hidden");
+      generatedCode = "";
+    }
+  </script>
+</body>
+</html>
